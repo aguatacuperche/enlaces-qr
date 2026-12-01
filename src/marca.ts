@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ruta } from './raiz.ts';
-import { legibleSobre, mezclar, rgb, textoSobre } from './colores.ts';
+import { legibleSobre, mezclar, textoSobre } from './colores.ts';
 
 export const PAPELES = ['principal', 'segundo', 'tercero', 'acento', 'oscuro'] as const;
 export type Papel = typeof PAPELES[number];
@@ -73,16 +73,12 @@ export function cssDeMarca(): string {
     'principal-suave': mezclar(v('principal'), blanco, 0.16),
     'principal-borde': mezclar(v('principal'), blanco, 0.28),
     'principal-medio': mezclar(v('principal'), blanco, 0.8),
-    'principal-profundo': mezclar(v('principal'), negro, 0.7),
     'segundo-tinta': legibleSobre(mezclar(v('segundo'), negro, 0.55), vars['segundo-claro']),
     'tercero-tinta': legibleSobre(mezclar(v('tercero'), negro, 0.45), vars['tercero-claro']),
     'tercero-borde': mezclar(v('tercero'), blanco, 0.35),
-    'tercero-tenue': mezclar(v('tercero'), blanco, 0.05),
     'tercero-hover': mezclar(v('tercero'), negro, 0.82),
     // El acento sobre blanco se lee mal: para texto, su versión oscura.
     'acento-tinta': legibleSobre(v('acento'), vars['acento-claro']),
-    'acento-tenue': mezclar(v('acento'), blanco, 0.09),
-    'acento-halo': `rgba(${rgb(v('acento')).join(',')},.28)`,
   });
   // Las etiquetas: cada una, con uno de los cuatro colores, en un fondo muy claro y con el texto que se lea.
   const etiquetas = (['principal', 'segundo', 'tercero', 'acento'] as const).map(p => {

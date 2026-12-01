@@ -177,7 +177,7 @@ export function componerInforme(d: Destinatario, cx: Contexto, prueba = false): 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e1e4ec;border-left:5px solid ${borde};border-radius:12px;">
         <tr><td style="padding:14px 16px;${TIPO}">
           <div style="font-size:16px;font-weight:800;color:${c.oscuro.valor};line-height:1.3;">${esc(e.titulo)}${e.tipo === 'pagina' ? ' <span style="font-weight:700;font-size:12px;color:#6a6f7d;">(página)</span>' : ''}${marcar && e.nuevo ? etiquetaNuevo : ''}</div>
-          <div style="font-size:13px;color:#6a6f7d;margin-top:3px;">${esc(corta(e))} · ${numero.format(e.visitas)} ${e.visitas === 1 ? 'visita' : 'visitas'}</div>
+          <div style="font-size:13px;color:#6a6f7d;margin-top:3px;">${esc(corta(e))}, ${numero.format(e.visitas)} ${e.visitas === 1 ? 'visita' : 'visitas'}</div>
           <div style="font-size:14px;line-height:1.5;color:#474c59;margin-top:9px;">${motivo(e)}</div>
           <div style="margin-top:12px;">${boton(ficha(e), 'Arreglarlo', claro(c.principal.valor, 0.12), c.principal.valor, false)}</div>
         </td></tr>
@@ -240,7 +240,7 @@ export function componerInforme(d: Destinatario, cx: Contexto, prueba = false): 
       ${boton(`${cx.urlPublica}/panel?problemas=1`, 'Ver mis enlaces con problemas', c.principal.valor, '#ffffff', true)}
     </td></tr>
     <tr><td style="padding:16px 28px 22px;border-top:1px solid #e1e4ec;font-size:12px;line-height:1.5;color:#6a6f7d;${TIPO}">
-      Aviso automático de ${esc(cx.dominio)}${cx.pie ? ` · ${esc(cx.pie)}` : ''}. Llega el primer lunes de cada mes y solo si tienes algo nuevo que revisar.
+      Aviso automático de ${esc(cx.dominio)}${cx.pie ? ` (${esc(cx.pie)})` : ''}. Llega el primer lunes de cada mes y solo si tienes algo nuevo que revisar.
     </td></tr>
   </table>
   <!--[if mso]></td></tr></table><![endif]-->
@@ -265,7 +265,7 @@ export function componerInforme(d: Destinatario, cx: Contexto, prueba = false): 
       + '  2. ¿Ya no se usa? Quita «Activo» para pausarlo.\n'
       + '  3. ¿Es a propósito? En los de «Para revisar», pulsa «Dar por bueno».',
     `Tus enlaces con problemas: ${cx.urlPublica}/panel?problemas=1`,
-    `--\nAviso automático de ${cx.dominio}${cx.pie ? ` · ${cx.pie}` : ''}. Llega el primer lunes de cada mes y solo si tienes algo nuevo que revisar.`,
+    `--\nAviso automático de ${cx.dominio}${cx.pie ? ` (${cx.pie})` : ''}. Llega el primer lunes de cada mes y solo si tienes algo nuevo que revisar.`,
   ].filter(x => x !== null).join('\n\n');
 
   return { para: d.correo, asunto, texto, html };
