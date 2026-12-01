@@ -7,7 +7,7 @@
     <% if (elementos.length) { %>
       <ul class="pagina-enlaces">
         <% for (const x of elementos) { %>
-          <li><a href="<%= x.url %>" rel="noopener"><span><b><%= x.titulo %></b><small><%= destinoCorto(x.url).split('/')[0] %></small></span><svg class="i" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>
+          <li><a href="<%= x.url %>" rel="noopener"><span><b><%= x.titulo %></b><small><%= destinoCorto(x.url).split('/')[0] %></small></span></a></li>
         <% } %>
       </ul>
     <% } else { %>

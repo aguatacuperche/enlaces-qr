@@ -146,11 +146,11 @@ export type Hoja = {
 
 /** Formatos habituales. Las medidas vienen en la caja: etiquetas por hoja y tamaño de cada una. */
 export const HOJAS: Record<string, Hoja> = {
-  '21-70x42': { nombre: '21 por hoja · 70 × 42,4 mm (sin márgenes)', columnas: 3, filas: 7, ancho: 70, alto: 42.4, margenSuperior: 0.1, margenIzquierdo: 0, separacionH: 0, separacionV: 0 },
-  '24-70x37': { nombre: '24 por hoja · 70 × 37 mm (sin márgenes)', columnas: 3, filas: 8, ancho: 70, alto: 37, margenSuperior: 0.5, margenIzquierdo: 0, separacionH: 0, separacionV: 0 },
-  '21-63x38': { nombre: '21 por hoja · 63,5 × 38,1 mm (con márgenes)', columnas: 3, filas: 7, ancho: 63.5, alto: 38.1, margenSuperior: 15.15, margenIzquierdo: 7.21, separacionH: 2.54, separacionV: 0 },
-  '14-99x38': { nombre: '14 por hoja · 99,1 × 38,1 mm (con márgenes)', columnas: 2, filas: 7, ancho: 99.1, alto: 38.1, margenSuperior: 15.15, margenIzquierdo: 4.65, separacionH: 2.5, separacionV: 0 },
-  '40-52x29': { nombre: '40 por hoja · 52,5 × 29,7 mm (sin márgenes)', columnas: 4, filas: 10, ancho: 52.5, alto: 29.7, margenSuperior: 0, margenIzquierdo: 0, separacionH: 0, separacionV: 0 },
+  '21-70x42': { nombre: '21 por hoja, 70 × 42,4 mm (sin márgenes)', columnas: 3, filas: 7, ancho: 70, alto: 42.4, margenSuperior: 0.1, margenIzquierdo: 0, separacionH: 0, separacionV: 0 },
+  '24-70x37': { nombre: '24 por hoja, 70 × 37 mm (sin márgenes)', columnas: 3, filas: 8, ancho: 70, alto: 37, margenSuperior: 0.5, margenIzquierdo: 0, separacionH: 0, separacionV: 0 },
+  '21-63x38': { nombre: '21 por hoja, 63,5 × 38,1 mm (con márgenes)', columnas: 3, filas: 7, ancho: 63.5, alto: 38.1, margenSuperior: 15.15, margenIzquierdo: 7.21, separacionH: 2.54, separacionV: 0 },
+  '14-99x38': { nombre: '14 por hoja, 99,1 × 38,1 mm (con márgenes)', columnas: 2, filas: 7, ancho: 99.1, alto: 38.1, margenSuperior: 15.15, margenIzquierdo: 4.65, separacionH: 2.5, separacionV: 0 },
+  '40-52x29': { nombre: '40 por hoja, 52,5 × 29,7 mm (sin márgenes)', columnas: 4, filas: 10, ancho: 52.5, alto: 29.7, margenSuperior: 0, margenIzquierdo: 0, separacionH: 0, separacionV: 0 },
 };
 
 /** Lo mínimo que tiene que medir cada módulo (cuadradito) del QR impreso para que un móvil lo lea bien. */
@@ -206,7 +206,7 @@ export function ladoQrPegatina(h: Hoja, texto: OpcionesPegatinas['texto'], marge
 }
 
 export async function pegatinas(svgQr: string, direccion: string, titulo: string, o: OpcionesPegatinas): Promise<Buffer> {
-  const { doc, fin } = nuevoDocumento('A4', `Pegatinas · ${direccion}`);
+  const { doc, fin } = nuevoDocumento('A4', `Pegatinas de ${direccion}`);
   const c = cargarMarca().colores;
   const h = o.hoja;
   // Una sola imagen para todas las etiquetas (openImage existe en pdfkit, pero no en sus tipos).

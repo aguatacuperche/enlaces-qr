@@ -270,7 +270,7 @@ export function rutasDelPanel(bd: Bd, cartero: Cartero | null = null) {
     switch (req.params.formato) {
       case 'svg': return res.type('image/svg+xml').send(svg);
       case 'png': return res.type('image/png').send(png(svg, pixelesDe(o.tamano)));
-      case 'pdf': return res.type('application/pdf').send(await pdf(svg, o, `${res.app.locals.corta(e.nombre)} · ${e.titulo}`));
+      case 'pdf': return res.type('application/pdf').send(await pdf(svg, o, e.titulo ? `${e.titulo} (${res.app.locals.corta(e.nombre)})` : res.app.locals.corta(e.nombre)));
       case 'json': return res.json({ seLee: seLee(svg, urlCorta(e.nombre)) });
       default: res.status(404).end();
     }

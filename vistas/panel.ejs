@@ -19,7 +19,7 @@
     <a class="aviso-problemas" href="<%= con({ problemas: '1', estado: '' }) %>">
       <svg class="i"><use href="#i-aviso"/></svg>
       <span><b><%= cuentas.problemas === 1 ? 'Un enlace necesita revisión' : `${cuentas.problemas} enlaces necesitan revisión` %>:</b> <%= cuentas.problemas === 1 ? 'no abre, o no abre como se espera' : 'no abren, o no abren como se espera' %>.</span>
-      <span class="ver">Ver<svg class="i"><use href="#i-flecha"/></svg></span>
+      <span class="ver">Ver</span>
     </a>
   <% } %>
   <% if (vista === 'mios') { %>
@@ -102,7 +102,7 @@
         <td>
           <form method="post" action="/panel/enlaces/<%= e.id %>/activo">
             <input type="hidden" name="volver" value="<%= volver %>">
-            <button class="estado <%= estado %>" title="<%= e.activo ? 'Pausar' : 'Activar' %>" aria-pressed="<%= e.activo ? 'true' : 'false' %>"><span class="interruptor <%= sw %>"></span><%= txt %><span class="oculto"> · <%= e.titulo %>: pulsa para <%= e.activo ? 'pausarlo' : 'activarlo' %></span></button>
+            <button class="estado <%= estado %>" title="<%= e.activo ? 'Pausar' : 'Activar' %>" aria-pressed="<%= e.activo ? 'true' : 'false' %>"><span class="interruptor <%= sw %>"></span><%= txt %><span class="oculto">, <%= e.titulo %>: pulsa para <%= e.activo ? 'pausarlo' : 'activarlo' %></span></button>
           </form>
         </td>
         <td class="col-acciones"><div class="acciones">

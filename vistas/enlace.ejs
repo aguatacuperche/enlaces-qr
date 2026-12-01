@@ -18,7 +18,7 @@
   <div class="ficha <%= esPagina ? 'de-pagina' : '' %>">
     <section class="tarjeta">
       <h2>Visitas por semana</h2>
-      <p class="sub"><%= corta(e.nombre) %> · últimas 12 semanas</p>
+      <p class="sub">Las últimas 12 semanas de <%= corta(e.nombre) %></p>
       <div class="grafico" data-grafico><%- graficoSemanas(semanas, esPagina ? 440 : 560) %><div class="ayuda-grafico"></div></div>
       <dl class="datos" style="margin-top:16px">
         <dt>En total</dt><dd><%= numero(e.visitas) %> visitas<% if (e.visitas_anteriores) { %> (<%= numero(e.visitas_anteriores) %> de la app anterior, sin fechas)<% } %></dd>
@@ -34,7 +34,7 @@
           <% } else if (e.elementos_mal) { %>
             <p class="roto"><svg class="i"><use href="#i-aviso"/></svg><b><%= e.elementos_mal === 1 ? '1 de sus enlaces necesita revisión' : `${e.elementos_mal} de sus enlaces necesitan revisión` %>.</b> Lo tienes marcado en la lista.</p>
           <% } else if (e.comprobado) { %>
-            <p class="bien"><svg class="i"><use href="#i-ok"/></svg>Sus enlaces abren bien · comprobado el <%= fechaCorta(e.comprobado) %>.</p>
+            <p class="bien"><svg class="i"><use href="#i-ok"/></svg>Sus enlaces abren bien (comprobado el <%= fechaCorta(e.comprobado) %>).</p>
           <% } else { %>
             <p>Sus enlaces se comprueban una vez por semana.</p>
           <% } %>
@@ -50,7 +50,7 @@
         <% } else if (e.problema) { %>
           <p class="bien"><svg class="i"><use href="#i-ok"/></svg>Dado por bueno: <%= e.problema_detalle %></p>
         <% } else if (e.comprobado) { %>
-          <p class="bien"><svg class="i"><use href="#i-ok"/></svg>Abre bien · comprobado el <%= fechaCorta(e.comprobado) %>.</p>
+          <p class="bien"><svg class="i"><use href="#i-ok"/></svg>Abre bien (comprobado el <%= fechaCorta(e.comprobado) %>).</p>
         <% } else { %>
           <p>Se comprueba una vez por semana que el destino sigue abriendo.</p>
         <% } %>
