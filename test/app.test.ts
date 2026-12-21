@@ -27,7 +27,7 @@ const { conectar, migrar } = await import('../src/db.ts');
 const { crearApp } = await import('../src/servidor.ts');
 const { recargar, volcarVisitas } = await import('../src/redireccion.ts');
 const { enviarInformes, contexto } = await import('../src/informe.ts');
-const { crearCartero } = await import('../src/correo.ts');
+const { crearCartero, NoSalio } = await import('../src/correo.ts');
 const { cambiarDueno } = await import('../src/enlaces.ts');
 
 const bd = conectar(process.env.DATABASE_URL);
@@ -580,6 +580,43 @@ describe('informe mensual por correo', () => {
     expect(html).toHaveLength(1);
     expect(html[0]).toContain('traspaso-de-marta');
     expect(html[0]).not.toContain('traspaso-de-luis');
+  });
+
+  it('un envío que seguro que no ha salido se reintenta; si no se sabe si ha salido, no se repite', async () => {
+    await bd.query('delete from informes');
+    await bd.query('delete from rondas_informe');
+    await bd.query('update enlaces set problema = null, aviso_ignorado = false');
+    await bd.query('delete from elementos');
+    await entrarComo('marta.diaz@colegio.example');
+    await bd.query(
+      `insert into enlaces (nombre, destino, titulo, usuario_id, problema, problema_detalle, problema_desde)
+       select 'reintento-de-' || split_part(correo, '.', 1), 'https://colegio.example/x', 'Reintento', id, 'no-existe', 'Detalle de prueba.', now()
+       from usuarios where correo in ('luis.gomez@colegio.example', 'marta.diaz@colegio.example')`);
+    const cx = contexto(BASE, 'Colegio Ejemplo');
+    // A Luis, el servidor de correo se lo rechaza; con Marta, la conexión se corta sin respuesta.
+    const intentos: string[] = [];
+    const averiado = {
+      remitente: 'enlaces@colegio.example', descripcion: 'correo averiado',
+      async enviar(c: { para: string }) {
+        intentos.push(c.para);
+        throw c.para.startsWith('luis.') ? new NoSalio(new Error('421 4.7.0 Vuelve luego')) : new Error('Connection closed unexpectedly');
+      },
+    };
+    expect(await enviarInformes(bd, averiado, '2027-04', cx)).toBe(0);
+    expect(intentos.sort()).toEqual(['luis.gomez@colegio.example', 'marta.diaz@colegio.example']);
+    const ronda = () => bd.query<{ completa: boolean }>("select completa from rondas_informe where mes = '2027-04'").then(r => r.rows[0].completa);
+    expect(await ronda()).toBe(false);
+
+    // En la vuelta siguiente, con el correo ya en marcha, solo se repite el de Luis, y la ronda queda hecha.
+    const cartero = crearCartero({ CORREO_A_CARPETA: CARPETA_CORREO }, 'enlaces')!;
+    const correos = () => readdirSync(CARPETA_CORREO).filter(f => f.endsWith('.eml')).sort();
+    const antes = correos().length;
+    expect(await enviarInformes(bd, cartero, '2027-04', cx)).toBe(1);
+    expect(correos()).toHaveLength(antes + 1);
+    expect(readFileSync(`${CARPETA_CORREO}/${correos().at(-1)}`, 'utf8')).toContain('luis.gomez@colegio.example');
+    expect(await ronda()).toBe(true);
+    expect(await enviarInformes(bd, cartero, '2027-04', cx)).toBe(0);
+    expect(correos()).toHaveLength(antes + 1);
   });
 
   it('un administrador puede enviarse una prueba, y en Usuarios se ve quién tiene enlaces rotos', async () => {

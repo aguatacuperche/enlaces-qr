@@ -4,13 +4,14 @@
  * si ese día el servidor estaba parado, en cuanto vuelva, pero solo durante esa misma semana: instalar la app a mitad
  * de mes no dispara el informe de ese mes (pasó el 18 de octubre de 2026). Una sola ronda al mes (rondas_informe):
  * lo que se rompa después espera al mes siguiente. Y a cada uno, solo si desde su último informe ha aparecido algún
- * problema nuevo: lo que sigue igual se ve en el panel, sin insistir.
+ * problema nuevo: lo que sigue igual se ve en el panel, sin insistir. Un envío solo se repite si es seguro que no
+ * salió (el servidor de correo no contesta o lo rechaza); si queda la duda, no se repite.
  */
 import fs from 'node:fs';
 import resvg from '@resvg/resvg-js';
 import type { Bd } from './db.ts';
 import { esAviso } from './comprobacion.ts';
-import type { Cartero, Correo } from './correo.ts';
+import { NoSalio, type Cartero, type Correo } from './correo.ts';
 import { hoy } from './fechas.ts';
 import { cargarMarca, ficheroDeMarca, type Color, type Papel } from './marca.ts';
 
@@ -331,7 +332,7 @@ async function rondaDelMes(bd: Bd, cartero: Cartero, mes: string, cx: Contexto):
   if (!ronda) {
     // Ya lo recibió este mes, o no hay nada nuevo desde el último: no se insiste.
     lista = todos.filter(d => !yaEnviados.has(d.id) && d.enlaces.some(e => e.nuevo));
-    // La lista se fija ahora: si algún envío falla, se reintenta solo a estos.
+    // La lista se fija ahora: si algún envío no sale, se reintenta solo a estos.
     await bd.query('insert into rondas_informe (mes, destinatarios, completa) values ($1, $2, false) on conflict do nothing', [mes, lista.map(d => d.id)]);
   } else {
     const fijos = new Set(ronda.destinatarios ?? []);
@@ -340,13 +341,28 @@ async function rondaDelMes(bd: Bd, cartero: Cartero, mes: string, cx: Contexto):
   let n = 0, fallos = 0;
   for (const d of lista) {
     try {
+      // Se apunta antes de enviar: si la app se para a medias o no se sabe si el correo ha salido, no se repite.
+      const apunte = await bd.query('insert into informes (usuario_id, mes, enlaces) values ($1, $2, $3) on conflict do nothing', [d.id, mes, d.enlaces.length]);
+      if (!apunte.rowCount) continue;
+    } catch (e) {
+      fallos++;
+      console.error(`Informe mensual a ${d.correo}, sin enviar:`, (e as Error).message);
+      continue;
+    }
+    try {
       await enviarUno(cartero, d, cx);
-      await bd.query('insert into informes (usuario_id, mes, enlaces) values ($1, $2, $3) on conflict do nothing', [d.id, mes, d.enlaces.length]);
       n++;
     } catch (e) {
-      // La ronda queda abierta y se reintenta en la siguiente vuelta (cada hora), dentro de esa semana.
-      fallos++;
-      console.error(`Informe mensual a ${d.correo}:`, (e as Error).message);
+      if (e instanceof NoSalio) {
+        // Seguro que no ha salido: sin el apunte, la ronda queda abierta y se reintenta en la siguiente vuelta (cada
+        // hora), dentro de esa semana. Si el apunte no se puede borrar, se queda y no se reintenta.
+        fallos++;
+        console.error(`Informe mensual a ${d.correo}, no ha salido y se reintenta:`, e.message);
+        await bd.query('delete from informes where usuario_id = $1 and mes = $2', [d.id, mes])
+          .catch(err => console.error(`Informe mensual a ${d.correo}, se queda sin reintento:`, (err as Error).message));
+      } else {
+        console.error(`Informe mensual a ${d.correo}, no se sabe si ha salido y no se repite:`, (e as Error).message);
+      }
     }
   }
   if (!fallos) await bd.query('update rondas_informe set completa = true, hecha = now() where mes = $1', [mes]);

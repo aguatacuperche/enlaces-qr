@@ -38,7 +38,9 @@ abrirlo.
   el dueño puede dar por bueno. No se comprueban direcciones de la red interna.
 - **Informe mensual por correo**: el primer lunes de cada mes, a cada persona con enlaces que no abren le llega la
   lista de los suyos, con el motivo y el enlace a su ficha. Nunca dos veces el mismo mes; si el servidor estaba parado
-  ese día, sale en cuanto vuelve. Por SMTP (por ejemplo, el de Google Workspace con una contraseña de aplicación).
+  ese día, sale en cuanto vuelve. Si el servidor de correo no contesta o rechaza un envío, se reintenta cada hora
+  durante esa semana; si no se sabe si un correo llegó a salir, no se repite. Por SMTP (por ejemplo, el de Google
+  Workspace con una contraseña de aplicación).
 - **Ayuda**: una tarjeta de bienvenida la primera vez y una página con las dudas frecuentes.
 - **Visitas sin datos personales**: un contador por enlace y día, sin IP, sin cookies y sin nada de quien visita. No
   cuentan los robots ni las vistas previas de WhatsApp y similares.
