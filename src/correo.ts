@@ -11,7 +11,31 @@ export type Correo = {
   para: string; asunto: string; texto: string; html: string;
   adjuntos?: { nombre: string; contenido: Buffer; cid: string; tipo: string }[];
 };
+/**
+ * `enviar` falla con `NoSalio` cuando es seguro que el correo no ha salido, y entonces se puede repetir. Cualquier otro
+ * fallo deja la duda (la conexión se cortó con el mensaje ya entregado al servidor, por ejemplo): quien envía no lo
+ * repite, porque pudo haber llegado.
+ */
 export type Cartero = { remitente: string; enviar(c: Correo): Promise<void>; descripcion: string };
+
+export class NoSalio extends Error {
+  constructor(causa: unknown) {
+    super(causa instanceof Error ? causa.message : String(causa), { cause: causa });
+    this.name = 'NoSalio';
+  }
+}
+
+/** Fallos de nodemailer anteriores al mensaje: la cuenta, el sobre, el nombre del servidor o el cifrado. */
+const ANTES_DEL_MENSAJE = new Set(['EAUTH', 'ENOAUTH', 'EENVELOPE', 'EDNS', 'ETLS', 'EREQUIRETLS', 'ECONFIG']);
+
+/**
+ * El servidor rechazó el correo con una respuesta SMTP (4xx o 5xx) o el fallo fue antes de entregarle el mensaje.
+ * Un corte o un tiempo agotado sin respuesta puede llegar con el mensaje ya entregado: eso no es seguro.
+ */
+export function seguroQueNoSalio(e: unknown): boolean {
+  const { code, responseCode } = (e ?? {}) as { code?: unknown; responseCode?: unknown };
+  return (typeof responseCode === 'number' && responseCode >= 400) || (typeof code === 'string' && ANTES_DEL_MENSAJE.has(code));
+}
 
 export function crearCartero(entorno: NodeJS.ProcessEnv = process.env, nombreRemitente = 'Enlaces'): Cartero | null {
   const carpeta = entorno.CORREO_A_CARPETA;
@@ -45,6 +69,10 @@ export function crearCartero(entorno: NodeJS.ProcessEnv = process.env, nombreRem
   });
   return {
     remitente, descripcion: `SMTP ${entorno.SMTP_HOST || 'smtp.gmail.com'} como ${usuario}`,
-    async enviar(c) { await t.sendMail(comun(c)); },
+    async enviar(c) {
+      // Primero se entra sin enviar nada: si el servidor no contesta o no admite la cuenta, se sabe que no ha salido.
+      try { await t.verify(); } catch (e) { throw new NoSalio(e); }
+      try { await t.sendMail(comun(c)); } catch (e) { throw seguroQueNoSalio(e) ? new NoSalio(e) : e; }
+    },
   };
 }
